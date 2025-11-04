@@ -209,9 +209,16 @@ export const getUserProfile = async (clerkUserId: string) => {
     .from('user_profiles')
     .select('*')
     .eq('clerk_user_id', clerkUserId)
-    .single();
+    .maybeSingle();
 
-  if (error) throw error;
+  // If error occurs or no profile exists, return null instead of throwing
+  if (error) {
+    // Only throw if it's not a "not found" error
+    if (error.code !== 'PGRST116') {
+      throw error;
+    }
+    return null;
+  }
   return data;
 };
 
@@ -233,9 +240,16 @@ export const isUserAdmin = async (clerkUserId: string): Promise<boolean> => {
     .from('user_profiles')
     .select('role')
     .eq('clerk_user_id', clerkUserId)
-    .single();
+    .maybeSingle();
 
-  if (error) return false;
+  // If error occurs or no profile exists, return false
+  if (error) {
+    // Only log if it's not a "not found" error
+    if (error.code !== 'PGRST116') {
+      console.error('Error checking admin status:', error);
+    }
+    return false;
+  }
   return data?.role === 'admin';
 };
 
@@ -258,8 +272,12 @@ export const getUserBookings = async (clerkUserId: string) => {
     .eq('user_id', clerkUserId)
     .order('booking_date', { ascending: true });
 
-  if (error) throw error;
-  return data;
+  // If error occurs, return empty array instead of throwing
+  if (error) {
+    console.error('Error fetching user bookings:', error);
+    return [];
+  }
+  return data || [];
 };
 
 export const updateBooking = async (bookingId: string, updates: Partial<Booking>) => {
@@ -353,8 +371,12 @@ export const getServices = async () => {
     .eq('is_active', true)
     .order('name');
 
-  if (error) throw error;
-  return data;
+  // If error occurs, return empty array instead of throwing
+  if (error) {
+    console.error('Error fetching services:', error);
+    return [];
+  }
+  return data || [];
 };
 
 // Real-time subscriptions

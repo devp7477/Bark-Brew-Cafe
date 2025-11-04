@@ -13,6 +13,7 @@ export const useAdmin = () => {
     queryKey: ['isAdmin', user?.id],
     queryFn: () => isUserAdmin(user?.id || ''),
     enabled: !!user?.id,
+    retry: false, // Don't retry if profile doesn't exist
   });
 
   return {

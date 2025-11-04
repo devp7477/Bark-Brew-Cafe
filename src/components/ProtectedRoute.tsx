@@ -13,7 +13,8 @@ const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) => {
   const { isAdmin, isLoading: adminLoading } = useAdmin();
   const location = useLocation();
 
-  if (!isLoaded || adminLoading) {
+  // Wait for auth to load and user to be available
+  if (!isLoaded || !user) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -26,6 +27,18 @@ const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) => {
 
   if (!isSignedIn) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
+  }
+
+  // For admin routes, wait for admin check to complete
+  if (requiredRole === "admin" && adminLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Checking permissions...</p>
+        </div>
+      </div>
+    );
   }
 
   // Check role-based access

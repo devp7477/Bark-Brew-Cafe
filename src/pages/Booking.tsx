@@ -24,7 +24,7 @@ interface Service {
 
 const Booking = () => {
   const { user } = useUser();
-  const { profile, createProfile } = useUserProfile();
+  const { profile, createProfile, isLoading: profileLoading } = useUserProfile();
   const { createBooking, isCreating } = useBookings();
   
   const [services, setServices] = useState<Service[]>([]);
@@ -61,7 +61,7 @@ const Booking = () => {
 
   // Create user profile if it doesn't exist
   useEffect(() => {
-    if (user && !profile) {
+    if (user && !profile && !profileLoading) {
       createProfile({
         email: user.emailAddresses[0]?.emailAddress || "",
         name: user.firstName || "",
@@ -69,7 +69,7 @@ const Booking = () => {
         role: 'user'
       });
     }
-  }, [user, profile, createProfile]);
+  }, [user, profile, profileLoading, createProfile]);
 
   const handleServiceSelect = (serviceId: string) => {
     const service = services.find(s => s.id === serviceId);

@@ -19,6 +19,7 @@ export const useUserProfile = () => {
     queryKey: ['userProfile', user?.id],
     queryFn: () => getUserProfile(user?.id || ''),
     enabled: !!user?.id,
+    retry: false, // Don't retry if profile doesn't exist
   });
 
   const createProfileMutation = useMutation({

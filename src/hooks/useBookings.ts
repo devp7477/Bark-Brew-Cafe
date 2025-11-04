@@ -22,6 +22,7 @@ export const useBookings = () => {
     queryKey: ['bookings', user?.id],
     queryFn: () => getUserBookings(user?.id || ''),
     enabled: !!user?.id,
+    retry: 1, // Retry once for network errors
   });
 
   // Set up real-time subscription

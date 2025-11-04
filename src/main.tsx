@@ -19,6 +19,15 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutes
       refetchOnWindowFocus: false,
+      retry: (failureCount, error: any) => {
+        // Don't retry on 404 or "not found" errors (PGRST116)
+        if (error?.code === 'PGRST116') {
+          return false;
+        }
+        // Retry up to 2 times for other errors
+        return failureCount < 2;
+      },
+      retryDelay: 1000,
     },
   },
 });

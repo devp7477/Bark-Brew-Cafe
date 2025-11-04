@@ -27,7 +27,8 @@ const UserDashboard = () => {
   const { 
     profile, 
     isLoading: profileLoading, 
-    updateProfile, 
+    updateProfile,
+    createProfile,
     isUpdating 
   } = useUserProfile();
 
@@ -51,15 +52,15 @@ const UserDashboard = () => {
   // Create user profile if it doesn't exist
   useEffect(() => {
     if (user && !profile && !profileLoading) {
-      // Create profile automatically
-      updateProfile({
+      // Create profile automatically using createProfile, not updateProfile
+      createProfile({
         email: user.emailAddresses[0]?.emailAddress || "",
         name: user.firstName || "",
         phone: user.phoneNumbers[0]?.phoneNumber || "",
         role: 'user'
       });
     }
-  }, [user, profile, profileLoading, updateProfile]);
+  }, [user, profile, profileLoading, createProfile]);
 
   const upcomingBookings = bookings.filter(booking => 
     booking.status === 'pending' || booking.status === 'confirmed'
